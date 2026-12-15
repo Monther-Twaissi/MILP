@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ar" xml:lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>دليل الإعدادات الشامل — نظام تحسين سلسلة توريد مشاريع البناء (MILP)</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <style type="text/css">body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;max-width:960px;margin:auto;padding:24px;line-height:1.8;direction:rtl}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:6px 10px;text-align:right;vertical-align:top}th{background:#eef3fb}
+code{direction:ltr;unicode-bidi:embed;background:#f3f3f3;padding:1px 4px;border-radius:3px}pre{direction:ltr;text-align:left;background:#f3f3f3;padding:10px}h1{border-bottom:2px solid #2563eb;padding-bottom:4px;margin-top:32px}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">دليل الإعدادات الشامل — نظام تحسين سلسلة توريد مشاريع البناء (MILP)</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#نظرة-عامة">1. نظرة عامة</a></li>
+<li><a href="#التشغيل">2. التشغيل</a></li>
+<li><a href="#خطوات-الاستخدام">3. خطوات الاستخدام</a></li>
+<li><a href="#ملف-الإكسل-الأوراق-والأعمدة-وكيف-يستخدم-النظام-كل-عمود">4. ملف الإكسل: الأوراق والأعمدة وكيف يستخدم النظام كل عمود</a>
+<ul>
+<li><a href="#التعرف-على-الأوراق">4.1 التعرّف على الأوراق</a></li>
+<li><a href="#ورقة-المشاريع-projects">4.2 ورقة المشاريع (Projects)</a></li>
+<li><a href="#ورقة-المواد-resources">4.3 ورقة المواد (Resources)</a></li>
+<li><a href="#ورقة-الموردين-suppliers">4.4 ورقة الموردين (Suppliers)</a></li>
+<li><a href="#ورقة-عروض-التوريد-resourcesupplier">4.5 ورقة عروض التوريد (Resource–Supplier)</a></li>
+<li><a href="#ورقة-الطلب-demand">4.6 ورقة الطلب (Demand)</a></li>
+</ul></li>
+<li><a href="#شرح-كل-إعداد-في-شاشة-optimization-configuration">5. شرح كل إعداد في شاشة “Optimization Configuration”</a>
+<ul>
+<li><a href="#الخطوة-1-choose-a-scenario-اختيار-السيناريو">5.1 الخطوة 1: Choose a scenario — اختيار السيناريو</a></li>
+<li><a href="#الخطوة-2-how-important-is-each-goal-دالة-الهدف-المعادلة-3.1">5.2 الخطوة 2: How important is each goal? — دالة الهدف (المعادلة 3.1)</a></li>
+<li><a href="#الخطوة-3-carbon-cap-for-all-projects-سقف-الانبعاثات-e_max-المعادلة-3.15">5.3 الخطوة 3: Carbon cap for all projects — سقف الانبعاثات E_max (المعادلة 3.15)</a></li>
+<li><a href="#الخطوة-3-minimum-share-from-local-suppliers-حد-التوريد-الإقليمي-ρ_local-المعادلة-3.11">5.4 الخطوة 3: Minimum share from local suppliers — حد التوريد الإقليمي ρ_local (المعادلة 3.11)</a></li>
+<li><a href="#الخطوة-3-apply-the-delivery-lead-time-limit-قاعدة-مدة-التوريد-المعادلة-3.12">5.5 الخطوة 3: Apply the delivery lead-time limit — قاعدة مدة التوريد (المعادلة 3.12)</a></li>
+<li><a href="#rules-always-taken-from-your-excel-file-القيود-المطبقة-دائما-من-ملف-الإكسل">5.6 Rules always taken from your Excel file — القيود المطبقة دائماً من ملف الإكسل</a></li>
+<li><a href="#الخطوة-4-material-price-changes-تغيير-أسعار-المواد">5.7 الخطوة 4: Material price changes — تغيير أسعار المواد</a></li>
+<li><a href="#الخطوة-5-solver-المحلل">5.8 الخطوة 5: Solver — المُحلّل</a></li>
+<li><a href="#الأزرار">5.9 الأزرار</a></li>
+<li><a href="#مطابقة-النتائج-مع-الأطروحة">5.10 مطابقة النتائج مع الأطروحة</a></li>
+</ul></li>
+<li><a href="#كيف-يعمل-الحل-خطوة-بخطوة">6. كيف يعمل الحل خطوة بخطوة</a></li>
+<li><a href="#شرح-صفحة-النتائج">7. شرح صفحة النتائج</a>
+<ul>
+<li><a href="#summary-البطاقات-الرئيسية">7.1 Summary — البطاقات الرئيسية</a></li>
+<li><a href="#جدول-المشاريع-projects">7.2 جدول المشاريع (Projects)</a></li>
+<li><a href="#الرسوم-البيانية-charts">7.3 الرسوم البيانية (Charts)</a></li>
+<li><a href="#which-suppliers-are-used-for-each-material-الموردون-المختارون">7.4 Which suppliers are used for each material — الموردون المختارون</a></li>
+<li><a href="#delivery-plan-خطة-التوزيع">7.5 Delivery plan — خطة التوزيع</a></li>
+<li><a href="#routes-not-allowed-المسارات-المستبعدة">7.6 Routes not allowed — المسارات المستبعدة</a></li>
+<li><a href="#settings-used-for-this-run-الإعدادات-المستخدمة">7.7 Settings used for this run — الإعدادات المستخدمة</a></li>
+<li><a href="#ملف-excel-الناتج">7.8 ملف Excel الناتج</a></li>
+<li><a href="#عندما-لا-يوجد-حل-infeasible">7.9 عندما لا يوجد حل (Infeasible)</a></li>
+</ul></li>
+<li><a href="#الأسئلة-الشائعة">8. الأسئلة الشائعة</a></li>
+<li><a href="#الوضع-العام-القديم-generic-workbook">9. الوضع العام القديم (Generic workbook)</a></li>
+<li><a href="#الملفات-البرمجية-المرتبطة">10. الملفات البرمجية المرتبطة</a></li>
+</ul>
+</nav>
+<h1 id="نظرة-عامة">1. نظرة عامة</h1>
+<p>هذا النظام تطبيق ويب يختار <strong>أفضل خطة توريد</strong> لمواد البناء لعدة مشاريع في نفس الوقت. يحدد النظام لكل مشروع ولكل مادة ولكل أسبوع: من أي مورّد نشتري، وما الكمية. الهدف هو تحقيق أفضل توازن بين أربعة معايير:</p>
+<table>
+<colgroup>
+<col style="width: 33%"></col>
+<col style="width: 33%"></col>
+<col style="width: 33%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>المعيار</th>
+<th>المصدر في ملف الإكسل</th>
+<th>الاتجاه المطلوب</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>التكلفة (سعر المادة + النقل)</td>
+<td><code>Base_Material_Price_JOD</code> و <code>Transport_Cost_Per_Unit_Per_Km_JOD</code> × المسافة</td>
+<td>أقل ما يمكن</td>
+</tr>
+<tr class="even">
+<td>الانبعاثات الكربونية</td>
+<td><code>Emission_Factor_Kg_CO2e_Per_Unit</code></td>
+<td>أقل ما يمكن</td>
+</tr>
+<tr class="odd">
+<td>الجودة</td>
+<td><code>Quality_Index_Score</code></td>
+<td>أعلى ما يمكن</td>
+</tr>
+<tr class="even">
+<td>السلامة والأثر الاجتماعي</td>
+<td><code>Social_Safety_Index_Score</code></td>
+<td>أعلى ما يمكن</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مكوّنات النظام:</strong></p>
+<ul>
+<li><strong>الواجهة الأمامية (Frontend):</strong> تطبيق Nuxt 3 / Vue 3 على العنوان <code>http://localhost:3000</code>. فيها رفع الملف والإعدادات وعرض النتائج.</li>
+<li><strong>الخادم الخلفي (Backend):</strong> تطبيق FastAPI بلغة Python على العنوان <code>http://localhost:8000</code>. يقرأ ملف الإكسل، ويبني النموذج الرياضي بمكتبة Pyomo، ثم يحلّه بالمُحلّل HiGHS، وهو المحرك نفسه داخل <code>scipy.optimize.milp</code> الذي استخدمته الأطروحة (القسم 5.1).</li>
+<li><strong>النموذج الرياضي:</strong> برمجة خطية مختلطة بأعداد صحيحة (MILP) مطابقة للمعادلات (3.1)–(3.16) في الفصل الثالث من الأطروحة، دون أي قيد أو إعداد إضافي غير مذكور في الأطروحة. ضغطة “Run Optimization” الواحدة تحلّ <strong>سيناريو واحداً</strong> (الإعدادات الحالية في النموذج)، ويُثبت المُحلّل رياضياً أن الحل الناتج هو الأفضل الممكن ضمن هذه الإعدادات. المُحلّل لا يجرّب الخطط واحدة واحدة.</li>
+</ul>
+<h1 id="التشغيل">2. التشغيل</h1>
+<p><strong>الطريقة الأسهل:</strong> انقر نقراً مزدوجاً على الملف <code>START_APP.bat</code> داخل مجلد <code>MILP</code>. سيفتح نافذتين: واحدة للخادم الخلفي وواحدة للواجهة. بعدها افتح المتصفح على <code>http://localhost:3000</code>.</p>
+<p><strong>التشغيل اليدوي (نافذتا Command Prompt):</strong></p>
+<p>الخادم الخلفي:</p>
+<pre><code>cd C:\Users\monze\Desktop\MILP\backend
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</code></pre>
+<p>الواجهة الأمامية:</p>
+<pre><code>cd C:\Users\monze\Desktop\MILP\frontend
+npm run dev</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>جزء الأمر</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>python -m uvicorn</code></td>
+<td>يشغّل خادم الويب Uvicorn المثبت مع Python</td>
+</tr>
+<tr class="even">
+<td><code>app.main:app</code></td>
+<td>الكائن <code>app</code> في الملف <code>backend\app\main.py</code> (تطبيق FastAPI)</td>
+</tr>
+<tr class="odd">
+<td><code>--reload</code></td>
+<td>يعيد تشغيل الخادم تلقائياً عند تعديل كود الخادم الخلفي</td>
+</tr>
+<tr class="even">
+<td><code>--host 0.0.0.0</code></td>
+<td>يقبل الاتصال من أي عنوان شبكة (استخدم <code>127.0.0.1</code> لحصره بجهازك)</td>
+</tr>
+<tr class="odd">
+<td><code>--port 8000</code></td>
+<td>رقم المنفذ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الإيقاف:</strong> أغلق النافذتين أو اضغط Ctrl+C في كل منهما. الملف <code>STOP_APP.bat</code> يغلق <strong>كل</strong> عمليات Python و Node على الجهاز، وليس هذا التطبيق فقط.</p>
+<p><strong>توثيق واجهة البرمجة (API):</strong> <code>http://localhost:8000/docs</code>.</p>
+<h1 id="خطوات-الاستخدام">3. خطوات الاستخدام</h1>
+<ol type="1">
+<li>افتح <code>http://localhost:3000</code> واسحب ملف الإكسل إلى مربع “Upload Excel File” أو انقر عليه لاختيار الملف.</li>
+<li>بعد الرفع يظهر ملخص يتضمن: عدد المشاريع والمواد والموردين، وعدد أسابيع التخطيط، وعدد سجلات الطلب وعروض التوريد. ويظهر أيضاً جدول بتفاصيل المشاريع، وسطر “Sheets detected” الذي يبيّن أي ورقة تعرّف عليها النظام كأي دور.</li>
+<li>يظهر بعدها قسم “Optimization Configuration”. اضبط الإعدادات (القسم 5)، أو اضغط “Load thesis baseline settings (S0)” لإعدادات الأطروحة.</li>
+<li>اضغط “Run Optimization”. يستغرق الحل عادة أقل من ثانية.</li>
+<li>تنتقل إلى صفحة النتائج (القسم 7). يمكنك تنزيل النتائج كملف إكسل من زر “Download Excel Results”.</li>
+<li>لتجربة سيناريو آخر اضغط “Back to Upload”، وارفع الملف مرة أخرى، وغيّر الإعدادات، ثم أعد الحل.</li>
+</ol>
+<h1 id="ملف-الإكسل-الأوراق-والأعمدة-وكيف-يستخدم-النظام-كل-عمود">4. ملف الإكسل: الأوراق والأعمدة وكيف يستخدم النظام كل عمود</h1>
+<h2 id="التعرف-على-الأوراق">4.1 التعرّف على الأوراق</h2>
+<p>النظام <strong>لا يعتمد على أسماء الأوراق</strong> (يمكن أن تكون Sheet و Sheet1 … Sheet4 أو أي اسم آخر). يتعرّف على دور كل ورقة من <strong>عمود مميِّز</strong> موجود فيها:</p>
+<table>
+<thead>
+<tr class="header">
+<th>دور الورقة</th>
+<th>العمود المميِّز</th>
+<th>الورقة في الملف الحالي</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>المشاريع</td>
+<td><code>Budget_Ceiling_Jordanian_Dinars</code></td>
+<td><code>Sheet</code></td>
+</tr>
+<tr class="even">
+<td>المواد</td>
+<td><code>Maximum_Haul_Distance_Kilometers</code></td>
+<td><code>Sheet1</code></td>
+</tr>
+<tr class="odd">
+<td>الموردون</td>
+<td><code>Quality_Index_Score</code></td>
+<td><code>Sheet2</code></td>
+</tr>
+<tr class="even">
+<td>عروض المورد لكل مادة</td>
+<td><code>Base_Material_Price_JOD</code></td>
+<td><code>Sheet3</code></td>
+</tr>
+<tr class="odd">
+<td>الطلب</td>
+<td><code>Calibrated_Total_Demand_Units</code></td>
+<td><code>Sheet4</code></td>
+</tr>
+</tbody>
+</table>
+<p>إذا لم تُعثر على ورقة لدور معيّن، أو نقص عمود مطلوب، تظهر رسالة خطأ تذكر الدور والأعمدة الناقصة. يتحقق النظام أيضاً من أن المعرّفات غير مكررة، وأن كل مادة ومورد ومشروع مذكور في العروض والطلب موجود في ورقته، وأن القيم الرقمية صحيحة، وأن عمود المسافة موجود لكل مشروع.</p>
+<p>إذا كان الملف بالصيغة العامة القديمة (أوراق باسم Projects و Resources …)، يستخدم النظام المسار القديم (القسم 9).</p>
+<h2 id="ورقة-المشاريع-projects">4.2 ورقة المشاريع (Projects)</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>العمود</th>
+<th>كيف يُستخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Project_Identifier</code></td>
+<td>معرّف المشروع، ويُربط به الطلب وأعمدة المسافة</td>
+</tr>
+<tr class="even">
+<td><code>Project_Full_Name</code></td>
+<td>للعرض فقط</td>
+</tr>
+<tr class="odd">
+<td><code>Governorate_Name</code></td>
+<td>للعرض فقط</td>
+</tr>
+<tr class="even">
+<td><code>Service_Region_Name</code></td>
+<td>يُقارن بمنطقة المورد. إذا تطابقتا يُعتبر التوريد <strong>محلياً</strong></td>
+</tr>
+<tr class="odd">
+<td><code>Floors_Count</code>، <code>Apartments_Count</code>، <code>Gross_Floor_Area_Square_Meters</code></td>
+<td>للعرض في جدول المشاريع (الطلب نفسه مأخوذ من ورقة الطلب)</td>
+</tr>
+<tr class="even">
+<td><code>Budget_Ceiling_Jordanian_Dinars</code></td>
+<td>سقف ميزانية المشروع</td>
+</tr>
+<tr class="odd">
+<td><code>Fixed_Compliance_Cost_Jordanian_Dinars</code></td>
+<td>تكلفة امتثال ثابتة تُطرح من الميزانية، وتُضاف إلى التكلفة الإجمالية في النتائج</td>
+</tr>
+<tr class="even">
+<td><code>Quality_Minimum_Floor</code></td>
+<td>الحد الأدنى لمتوسط الجودة في المشروع</td>
+</tr>
+<tr class="odd">
+<td><code>Social_Safety_Minimum_Floor</code></td>
+<td>الحد الأدنى لمتوسط السلامة/الأثر الاجتماعي في المشروع</td>
+</tr>
+<tr class="even">
+<td><code>Local_Sourcing_Minimum_Share</code></td>
+<td>الحد الأدنى لنسبة التوريد المحلي لكل مادة في المشروع</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ورقة-المواد-resources">4.3 ورقة المواد (Resources)</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>العمود</th>
+<th>كيف يُستخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Resource_Identifier</code></td>
+<td>معرّف المادة</td>
+</tr>
+<tr class="even">
+<td><code>Resource_Full_Name</code>، <code>Measurement_Unit_Full</code>، <code>Calibration_Rate_Description</code></td>
+<td>للعرض</td>
+</tr>
+<tr class="odd">
+<td><code>Reference_Market_Price_2026_JOD</code></td>
+<td>لا يدخل في النموذج (الأطروحة تعرضه في الجدول 4.4 للمقارنة فقط)</td>
+</tr>
+<tr class="even">
+<td><code>Unit_Weight_Lambda</code> (λ)</td>
+<td>وزن الوحدة λ_r في المعادلات (3.4) و(3.5) و(3.13) و(3.14) (القيمة 1 تعني أن كل الوحدات متساوية)</td>
+</tr>
+<tr class="odd">
+<td><code>Maximum_Suppliers_Allowed</code></td>
+<td>الحد في المعادلة (3.9): أقصى عدد موردين مفعّلين للمادة (3 في الأطروحة)</td>
+</tr>
+<tr class="even">
+<td><code>Maximum_Haul_Distance_Kilometers</code></td>
+<td>dist_max,r في المعادلة (3.12): 150 كم عام، 120 كم للطوب، 65 كم للخرسانة</td>
+</tr>
+<tr class="odd">
+<td><code>Maximum_Lead_Time_Days</code></td>
+<td>LT_max,r في المعادلة (3.12)</td>
+</tr>
+<tr class="even">
+<td><code>Maximum_Concrete_Transit_Minutes</code></td>
+<td>قاعدة الـ 90 دقيقة للخرسانة الجاهزة في المعادلة (3.12). القيمة 0 تعني أن القاعدة لا تنطبق على المادة. تُقارن مع أزمنة النقل <code>Transit_To_&lt;المشروع&gt;_Min</code> إن وُجدت</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ورقة-الموردين-suppliers">4.4 ورقة الموردين (Suppliers)</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>العمود</th>
+<th>كيف يُستخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Supplier_Identifier</code>، <code>Supplier_Full_Name</code>، <code>City_Or_Governorate</code></td>
+<td>تعريف وعرض</td>
+</tr>
+<tr class="even">
+<td><code>Service_Region_Name</code></td>
+<td>يُقارن بمنطقة المشروع لتحديد التوريد المحلي</td>
+</tr>
+<tr class="odd">
+<td><code>Distance_To_&lt;PROJECT&gt;_Km</code></td>
+<td>المسافة من المورد إلى كل مشروع. يربط النظام كل عمود بالمشروع تلقائياً من اسمه (مثلاً <code>Distance_To_PRJ_01_Irbid_Km</code> ← <code>PRJ_01_IRBID</code>)</td>
+</tr>
+<tr class="even">
+<td><code>Quality_Index_Score</code></td>
+<td>مؤشر الجودة (0–1)</td>
+</tr>
+<tr class="odd">
+<td><code>Environmental_Index_Score</code></td>
+<td>لا يدخل في النموذج، لأن معادلات الأطروحة لا تستخدمه</td>
+</tr>
+<tr class="even">
+<td><code>Social_Safety_Index_Score</code></td>
+<td>مؤشر السلامة/الأثر الاجتماعي (0–1)</td>
+</tr>
+<tr class="odd">
+<td><code>Lead_Time_Days</code></td>
+<td>مدة التوريد بالأيام، تُقارن مع <code>Maximum_Lead_Time_Days</code> للمادة</td>
+</tr>
+<tr class="even">
+<td><code>Max_Concrete_Transit_Minutes</code></td>
+<td>لا يدخل في النموذج، لأن الأطروحة لا تعرّف حداً لزمن النقل خاصاً بالمورد</td>
+</tr>
+<tr class="odd">
+<td><code>Transit_To_&lt;PROJECT&gt;_Min</code> (اختياري)</td>
+<td>زمن النقل بالدقائق من المورد إلى كل مشروع (عمود “Transit P1/P2/P3 (min)” في الجدول 4.3). يُربط بالمشروع بنفس طريقة أعمدة المسافة. إذا لم توجد هذه الأعمدة لا يمكن فحص قاعدة الـ 90 دقيقة، وتبقى قيود المسافة مطبقة</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ورقة-عروض-التوريد-resourcesupplier">4.5 ورقة عروض التوريد (Resource–Supplier)</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>العمود</th>
+<th>كيف يُستخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Resource_Identifier</code>، <code>Supplier_Identifier</code></td>
+<td>المادة والمورد. وجود صف يعني أن المورد يبيع هذه المادة</td>
+</tr>
+<tr class="even">
+<td><code>Base_Material_Price_JOD</code></td>
+<td>سعر الوحدة (يتأثر بإعداد سيناريو الأسعار)</td>
+</tr>
+<tr class="odd">
+<td><code>Transport_Cost_Per_Unit_Per_Km_JOD</code></td>
+<td>تكلفة نقل الوحدة لكل كم. تكلفة النقل للوحدة = هذه القيمة × المسافة إلى المشروع</td>
+</tr>
+<tr class="even">
+<td><code>Emission_Factor_Kg_CO2e_Per_Unit</code></td>
+<td>انبعاثات الوحدة (كغ CO2e)</td>
+</tr>
+<tr class="odd">
+<td><code>Weekly_Supply_Capacity_Units</code></td>
+<td>الطاقة الأسبوعية. في المعادلة (3.8) تُستخدم الطاقة التراكمية Cap_20w = عدد الأسابيع × الطاقة الأسبوعية (القسم 4.3 والجدول 4.5)، لكل المشاريع معاً</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ورقة-الطلب-demand">4.6 ورقة الطلب (Demand)</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>العمود</th>
+<th>كيف يُستخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Project_Identifier</code>، <code>Resource_Identifier</code></td>
+<td>المشروع والمادة</td>
+</tr>
+<tr class="even">
+<td><code>Calibrated_Total_Demand_Units</code></td>
+<td>إجمالي الكمية المطلوبة</td>
+</tr>
+<tr class="odd">
+<td><code>Weekly_Demand_20_Weeks_Units</code></td>
+<td>الكمية المطلوبة أسبوعياً، ويجب توفيرها كل أسبوع</td>
+</tr>
+</tbody>
+</table>
+<p><strong>عدد أسابيع التخطيط</strong> = الطلب الإجمالي ÷ الطلب الأسبوعي (20 أسبوعاً في الملف الحالي).</p>
+<h1 id="شرح-كل-إعداد-في-شاشة-optimization-configuration">5. شرح كل إعداد في شاشة “Optimization Configuration”</h1>
+<p>كل إعداد في هذه الشاشة هو معامل معرّف في الأطروحة، والقيمة الافتراضية هي قيمة السيناريو الأساسي S0 كما وردت في الأطروحة. لا يوجد في النظام أي إعداد أو قيد غير مذكور في الأطروحة.</p>
+<p><strong>شرح الرموز داخل البرنامج:</strong> في أعلى شاشة الإعدادات وفي صفحة النتائج يوجد قسم قابل للفتح بعنوان <strong>What the symbols mean</strong>. فيه جدول بكل رمز في النموذج (x، y، Z، C، E، Q، S، λ، الأوزان، C_ref، E_ref، d، Cap، B، RC، ρ_local، Q_min، S_min، E_max)، واسمه، ومعناه، ومن أين تأتي قيمته (عمود الإكسل أو رقم المعادلة). وكل إعداد يظهر معه رمزه ووحدته وشرح قصير، وكل عمود في جداول النتائج يُظهر شرحه عند وضع المؤشر عليه.</p>
+<h2 id="الخطوة-1-choose-a-scenario-اختيار-السيناريو">5.1 الخطوة 1: Choose a scenario — اختيار السيناريو</h2>
+<p>تسع بطاقات للسيناريوهات في الجدول 4.6، وتحت كل بطاقة شرح لما يتغير فيها. اختيار سيناريو يملأ الأوزان و ρ_local و E_max وتغييرات الأسعار تلقائياً، ولا يغيّر خيار قاعدة مدة التوريد ولا المُحلّل:</p>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>السيناريو</th>
+<th>الإعدادات التي يضبطها</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S0 Baseline</td>
+<td>الأوزان 0.40 / 0.25 / 0.20 / 0.15، ρ_local من الملف (0.40)، E_max = 2,050,000</td>
+</tr>
+<tr class="even">
+<td>S1 High-Carbon-Focus</td>
+<td>الأوزان 0.25 / 0.45 / 0.15 / 0.15</td>
+</tr>
+<tr class="odd">
+<td>S2 Cost-Priority</td>
+<td>الأوزان 0.60 / 0.15 / 0.15 / 0.10</td>
+</tr>
+<tr class="even">
+<td>S3 Quality &amp; Safety Focus</td>
+<td>الأوزان 0.25 / 0.15 / 0.35 / 0.25</td>
+</tr>
+<tr class="odd">
+<td>S4 High Local Floor</td>
+<td>ρ_local = 0.50</td>
+</tr>
+<tr class="even">
+<td>S5 Relaxed Local Floor</td>
+<td>ρ_local = 0.30</td>
+</tr>
+<tr class="odd">
+<td>P1 Moderate Price Shock</td>
+<td>الحديد RES_02 ‎+15%، الإسمنت RES_01 ‎+10%</td>
+</tr>
+<tr class="even">
+<td>P2 Severe Price Shock</td>
+<td>الحديد RES_02 ‎+25%، الإسمنت RES_01 ‎+20%</td>
+</tr>
+<tr class="odd">
+<td>E1 Strict Carbon Cap</td>
+<td>E_max = 1,800,000 (النتيجة: غير ممكن، كما في الجدول 5.4)</td>
+</tr>
+</tbody>
+</table>
+<p>أي تعديل يدوي على حقل يلغي تحديد البطاقة وتظهر رسالة “Custom settings”.</p>
+<h2 id="الخطوة-2-how-important-is-each-goal-دالة-الهدف-المعادلة-3.1">5.2 الخطوة 2: How important is each goal? — دالة الهدف (المعادلة 3.1)</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mi>Z</mi><mo>=</mo><msub><mi>ω</mi><mi>C</mi></msub><mfrac><mi>C</mi><msub><mi>C</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mfrac><mo>+</mo><msub><mi>ω</mi><mi>E</mi></msub><mfrac><mi>E</mi><msub><mi>E</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mfrac><mo>+</mo><msub><mi>ω</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>ω</mi><mi>S</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min Z = \omega_C \frac{C}{C_{ref}} + \omega_E \frac{E}{E_{ref}} + \omega_Q (1-Q) + \omega_S (1-S)</annotation></semantics></math></p>
+<ul>
+<li><strong>C</strong> (المعادلة 3.2): Σ تكلفة الوحدة المُسلَّمة × الكمية + Σ RC_i. تكلفة الوحدة المُسلَّمة = <code>Base_Material_Price_JOD</code> + <code>Transport_Cost_Per_Unit_Per_Km_JOD</code> × المسافة.</li>
+<li><strong>E</strong> (المعادلة 3.3): Σ <code>Emission_Factor_Kg_CO2e_Per_Unit</code> × الكمية.</li>
+<li><strong>Q</strong> و <strong>S</strong> (المعادلتان 3.4 و 3.5): متوسط <code>Quality_Index_Score</code> و <code>Social_Safety_Index_Score</code> موزوناً بـ λ_r والكمية. بسبب قيد الطلب (3.7) يساوي المقام Σ λ × الطلب دائماً، لذلك تبقى الدالة خطية.</li>
+</ul>
+<h3 id="الأوزان-ω_c-ω_e-ω_q-ω_s">الأوزان ω_C، ω_E، ω_Q، ω_S</h3>
+<table>
+<thead>
+<tr class="header">
+<th>الحقل</th>
+<th>الافتراضي (S0)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ω_C cost</td>
+<td>0.40</td>
+</tr>
+<tr class="even">
+<td>ω_E emissions</td>
+<td>0.25</td>
+</tr>
+<tr class="odd">
+<td>ω_Q quality</td>
+<td>0.20</td>
+</tr>
+<tr class="even">
+<td>ω_S safety/social</td>
+<td>0.15</td>
+</tr>
+</tbody>
+</table>
+<p>يجب أن يكون المجموع 1 كما تنص الأطروحة (ω_C + ω_E + ω_Q + ω_S = 1). إذا لم يكن كذلك يظهر المجموع باللون الأحمر ويرفض الخادم الحل برسالة خطأ.</p>
+<h3 id="c_ref-و-e_ref-مقاييس-التطبيع">C_ref و E_ref — مقاييس التطبيع</h3>
+<ul>
+<li><strong>الافتراضي:</strong> 1,100,000 دينار و 1,100,000 كغ CO2e (القسم 4.7).</li>
+<li>يُقسم عليهما C و E لتصبح القيم بلا وحدات قبل جمعها بالأوزان.</li>
+</ul>
+<h2 id="الخطوة-3-carbon-cap-for-all-projects-سقف-الانبعاثات-e_max-المعادلة-3.15">5.3 الخطوة 3: Carbon cap for all projects — سقف الانبعاثات E_max (المعادلة 3.15)</h2>
+<ul>
+<li><strong>الافتراضي:</strong> 2,050,000 كغ CO2e.</li>
+<li>Σ الانبعاثات ≤ E_max.</li>
+<li>في الملف الحالي الانبعاثات ثابتة (1,999,866.6 كغ) لأن معامل الانبعاث متساوٍ بين الموردين، لذلك E_max = 1,800,000 (السيناريو E1) يجعل النموذج غير ممكن.</li>
+</ul>
+<h2 id="الخطوة-3-minimum-share-from-local-suppliers-حد-التوريد-الإقليمي-ρ_local-المعادلة-3.11">5.4 الخطوة 3: Minimum share from local suppliers — حد التوريد الإقليمي ρ_local (المعادلة 3.11)</h2>
+<ul>
+<li><strong>فارغ (الافتراضي):</strong> يُستخدم <code>Local_Sourcing_Minimum_Share</code> لكل مشروع من الملف (0.40).</li>
+<li><strong>عند إدخال رقم:</strong> يُطبق على جميع المشاريع (0.50 في S4، 0.30 في S5).</li>
+<li>القيد: لكل مشروع i ومادة r وأسبوع t، الكمية من موردي منطقة المشروع L(i) ≥ ρ_local × الطلب الأسبوعي.</li>
+<li><strong>مشروط:</strong> لا يُطبق على مادة لا يوجد لها مورد محلي مسموح (مثل الشبابيك RES_10 في الشمال)، كما في مثال الجدول 5.2.</li>
+</ul>
+<h2 id="الخطوة-3-apply-the-delivery-lead-time-limit-قاعدة-مدة-التوريد-المعادلة-3.12">5.5 الخطوة 3: Apply the delivery lead-time limit — قاعدة مدة التوريد (المعادلة 3.12)</h2>
+<ul>
+<li>المعادلة (3.12) تمنع التوريد إذا كانت المسافة &gt; dist_max,r <strong>أو</strong> كانت مدة التوريد LT_r,s &gt; LT_max,r.</li>
+<li><strong>مفعّلة (الافتراضي):</strong> يُطبق الجزء الخاص بمدة التوريد كما في المعادلة. في الملف الحالي تستبعد 9 مسارات، ويبقى 130 مساراً.</li>
+<li><strong>تعارض داخل الأطروحة:</strong> القسم 4.8 يذكر 139 مساراً ممكناً بعد استبعاد مخالفات المسافة وزمن الخرسانة فقط، وكل النتائج المنشورة (الجداول 5.1–5.4) محسوبة بدون قاعدة مدة التوريد. مثلاً الخطة المنشورة تستخدم SUP_03 للخرسانة (مدة 3 أيام والحد يومان) و SUP_05 للطوب (4 أيام والحد 3).</li>
+<li><strong>لإعادة إنتاج الأرقام المنشورة:</strong> ألغِ تفعيل هذا الخيار.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>الحالة</th>
+<th>المسارات</th>
+<th>التكلفة الإجمالية</th>
+<th>Q</th>
+<th>S</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S0 بدون قاعدة مدة التوريد (كما في الأطروحة)</td>
+<td>139</td>
+<td>887,277.29</td>
+<td>0.9077</td>
+<td>0.8615</td>
+</tr>
+<tr class="even">
+<td>S0 مع قاعدة مدة التوريد (كما في المعادلة 3.12)</td>
+<td>130</td>
+<td>890,500.70</td>
+<td>0.8694</td>
+<td>0.8164</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rules-always-taken-from-your-excel-file-القيود-المطبقة-دائما-من-ملف-الإكسل">5.6 Rules always taken from your Excel file — القيود المطبقة دائماً من ملف الإكسل</h2>
+<table>
+<colgroup>
+<col style="width: 33%"></col>
+<col style="width: 33%"></col>
+<col style="width: 33%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>المعادلة</th>
+<th>القيد</th>
+<th>العمود في الملف</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(3.7)</td>
+<td>تلبية الطلب الأسبوعي بالضبط (JIT، بدون مخزون)</td>
+<td><code>Weekly_Demand_20_Weeks_Units</code></td>
+</tr>
+<tr class="even">
+<td>(3.8)</td>
+<td>Σ الكميات من المورد للمادة خلال الفترة ≤ Cap_20w × y_r,s</td>
+<td><code>Weekly_Supply_Capacity_Units</code> × عدد الأسابيع</td>
+</tr>
+<tr class="odd">
+<td>(3.9)</td>
+<td>Σ y_r,s ≤ الحد لكل مادة</td>
+<td><code>Maximum_Suppliers_Allowed</code></td>
+</tr>
+<tr class="even">
+<td>(3.10)</td>
+<td>تكلفة المواد والنقل للمشروع + RC_i ≤ B_i</td>
+<td><code>Budget_Ceiling_Jordanian_Dinars</code>، <code>Fixed_Compliance_Cost_Jordanian_Dinars</code></td>
+</tr>
+<tr class="odd">
+<td>(3.12)</td>
+<td>المسافة ≤ dist_max,r</td>
+<td><code>Maximum_Haul_Distance_Kilometers</code></td>
+</tr>
+<tr class="even">
+<td>(3.12)</td>
+<td>زمن نقل الخرسانة ≤ 90 دقيقة</td>
+<td><code>Maximum_Concrete_Transit_Minutes</code> مع <code>Transit_To_&lt;المشروع&gt;_Min</code></td>
+</tr>
+<tr class="odd">
+<td>(3.13)</td>
+<td>Σ λ q x ≥ Q_min,i × Σ λ d لكل مشروع</td>
+<td><code>Quality_Minimum_Floor</code></td>
+</tr>
+<tr class="even">
+<td>(3.14)</td>
+<td>Σ λ s x ≥ S_min,i × Σ λ d لكل مشروع</td>
+<td><code>Social_Safety_Minimum_Floor</code></td>
+</tr>
+<tr class="odd">
+<td>(3.16)</td>
+<td>x ≥ 0، y ∈ {0, 1}</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>عن قاعدة الـ 90 دقيقة:</strong> أزمنة النقل في الجدول 4.3 غير موجودة في ملف الإكسل الحالي، والنظام لا يقدّرها ولا يفترض سرعة للشاحنة. إذا أضفت الأعمدة <code>Transit_To_PRJ_01_Irbid_Min</code> و <code>Transit_To_PRJ_02_Abu_Alanda_Min</code> و <code>Transit_To_PRJ_03_Tla_Al_Ali_Min</code> إلى ورقة الموردين، يفحص النظام القاعدة. مع النسخة المرفقة من الملف التي تحتوي قيم الجدول 4.3، تستبعد القاعدة 5 مسارات للخرسانة (مثل SUP_01 إلى أبو علندا 108 دقائق)، وهي نفسها المستبعدة بحد 65 كم، فتبقى النتائج كما هي.</p>
+<p><strong>تقسيم الفترات:</strong> الملف يعطي طلباً أسبوعياً واحداً لكل مشروع ومادة، أي أن الطلب متساوٍ في كل أسبوع. لذلك يحل النظام النموذج بصيغته المجمعة المكافئة تماماً (كمية واحدة لكل مسار عن كامل الفترة، 139 متغيراً مستمراً و48 متغيراً ثنائياً كما في القسم 5.1 من الأطروحة)، ثم يقسم كل كمية بالتساوي على الأسابيع. كل قيد أسبوعي (3.7 و3.11) يتحقق في كل أسبوع بهذا التقسيم.</p>
+<h2 id="الخطوة-4-material-price-changes-تغيير-أسعار-المواد">5.7 الخطوة 4: Material price changes — تغيير أسعار المواد</h2>
+<ul>
+<li>حقل لكل مادة. السعر الجديد = <code>Base_Material_Price_JOD</code> × (1 + النسبة ÷ 100) لجميع الموردين.</li>
+<li>هذه طريقة سيناريوهات الصدمات السعرية P1 و P2 في الجدول 4.6.</li>
+<li>لا يتغير: تكلفة النقل، معاملات الانبعاث، الميزانيات.</li>
+</ul>
+<h2 id="الخطوة-5-solver-المحلل">5.8 الخطوة 5: Solver — المُحلّل</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>الخيار</th>
+<th>ملاحظة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>HiGHS</strong> (الافتراضي)</td>
+<td>المحرك داخل <code>scipy.optimize.milp</code> الذي استخدمته الأطروحة. يُحل بفجوة أمثلية صفرية، ويعيد إنتاج كل أرقام الأطروحة</td>
+</tr>
+<tr class="even">
+<td>CBC</td>
+<td>متاح، لكنه في الملف الحالي يتوقف على حل غير أمثل في S1 و S3 (مثلاً S1: 890,622.94 بدلاً من 887,748.79)</td>
+</tr>
+<tr class="odd">
+<td>GLPK</td>
+<td>متاح إذا كان مثبتاً</td>
+</tr>
+</tbody>
+</table>
+<h2 id="الأزرار">5.9 الأزرار</h2>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>الزر</th>
+<th>ما يفعله</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Reset everything to the report baseline (S0)</strong></td>
+<td>يعيد كل القيم إلى قيم S0 في الأطروحة</td>
+</tr>
+<tr class="even">
+<td><strong>Run Optimization</strong></td>
+<td>يرسل الإعدادات إلى الخادم ويحل النموذج</td>
+</tr>
+</tbody>
+</table>
+<h2 id="مطابقة-النتائج-مع-الأطروحة">5.10 مطابقة النتائج مع الأطروحة</h2>
+<p>مع إلغاء قاعدة مدة التوريد والمُحلّل HiGHS، يعطي النظام نتائج الأطروحة نفسها:</p>
+<table>
+<thead>
+<tr class="header">
+<th>السيناريو</th>
+<th>التكلفة (دينار)</th>
+<th>Q</th>
+<th>S</th>
+<th>التوريد المحلي</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S0</td>
+<td>887,277.29 (Z = 0.8164)</td>
+<td>0.9077</td>
+<td>0.8615</td>
+<td>86.0%</td>
+</tr>
+<tr class="even">
+<td>S1</td>
+<td>887,748.79</td>
+<td>0.9083</td>
+<td>0.8618</td>
+<td>86.0%</td>
+</tr>
+<tr class="odd">
+<td>S2</td>
+<td>884,933.76</td>
+<td>0.9042</td>
+<td>0.8573</td>
+<td>86.0%</td>
+</tr>
+<tr class="even">
+<td>S3</td>
+<td>894,138.04</td>
+<td>0.9120</td>
+<td>0.8653</td>
+<td>84.4%</td>
+</tr>
+<tr class="odd">
+<td>S4</td>
+<td>887,115.15</td>
+<td>0.9048</td>
+<td>0.8592</td>
+<td>88.3%</td>
+</tr>
+<tr class="even">
+<td>S5</td>
+<td>887,439.43</td>
+<td>0.9107</td>
+<td>0.8637</td>
+<td>83.7%</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>925,097.09</td>
+<td>0.9077</td>
+<td>0.8615</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>951,427.49</td>
+<td>0.9077</td>
+<td>0.8615</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>E1</td>
+<td>غير ممكن</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>أرقام المشاريع في S0 تطابق الجدول 5.1 أيضاً (P1: 243,355.23، P2: 304,099.06، P3: 339,823.00). ملاحظة: في S4 تصل نسبة التوريد المحلي لـ P1 إلى 58.0%، بينما يذكر القسم 6.3 أنها 49.8%، وهي قيمة S0.</p>
+<h1 id="كيف-يعمل-الحل-خطوة-بخطوة">6. كيف يعمل الحل خطوة بخطوة</h1>
+<ol type="1">
+<li><strong>قراءة الملف</strong> والتحقق منه (القسم 4).</li>
+<li><strong>بناء المسارات:</strong> كل تركيبة (مشروع، مادة، مورد) يوجد لها عرض وطلب، أي 144 مساراً في الملف الحالي.</li>
+<li><strong>تطبيق المعادلة (3.12):</strong> المسافة، وزمن الخرسانة إن وُجدت أعمدة الزمن، ومدة التوريد إن كانت القاعدة مفعّلة. كل مسار مستبعد يُسجل مع سببه.</li>
+<li><strong>حساب تكلفة الوحدة المُسلَّمة</strong> لكل مسار = السعر الأساسي (بعد تغيير السعر) + تكلفة النقل لكل كم × المسافة.</li>
+<li><strong>فحص مبدئي:</strong> إذا بقي طلب لا يوجد له أي مورد، يتوقف النظام ويذكر السبب.</li>
+<li><strong>بناء النموذج:</strong> المعادلات (3.1) و(3.7)–(3.16).</li>
+<li><strong>الحل بـ HiGHS</strong> بطريقة التفرع والتقييد حتى إثبات الأمثلية.</li>
+<li><strong>حساب النتائج</strong> وتقسيم الكميات على الأسابيع، وحفظ ملف <code>Results.xlsx</code>.</li>
+</ol>
+<h1 id="شرح-صفحة-النتائج">7. شرح صفحة النتائج</h1>
+<h2 id="summary-البطاقات-الرئيسية">7.1 Summary — البطاقات الرئيسية</h2>
+<p>تحت البطاقات جدول <strong>How the objective score Z is made up</strong> يعرض الأجزاء الأربعة لقيمة Z، وطريقة حساب كل جزء بالأرقام، ونسبته من Z.</p>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>البطاقة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Objective Z (Eq. 3.1)</td>
+<td>قيمة دالة الهدف، وتحتها الحدود الأربعة: ω_C·C/C_ref + ω_E·E/E_ref + ω_Q(1−Q) + ω_S(1−S)</td>
+</tr>
+<tr class="even">
+<td>Total cost C</td>
+<td>المواد + النقل + RC، مع التفصيل</td>
+</tr>
+<tr class="odd">
+<td>Budget utilisation</td>
+<td>التكلفة الإجمالية ÷ مجموع الميزانيات (52.66% في S0)</td>
+</tr>
+<tr class="even">
+<td>Emissions E</td>
+<td>Σ الانبعاثات، و E/E_ref، و E_max المستخدم</td>
+</tr>
+<tr class="odd">
+<td>Quality Q</td>
+<td>المعادلة (3.4)</td>
+</tr>
+<tr class="even">
+<td>Safety / social S</td>
+<td>المعادلة (3.5)</td>
+</tr>
+<tr class="odd">
+<td>Regional local sourcing</td>
+<td>نسبة الوحدات من موردي منطقة المشروع</td>
+</tr>
+<tr class="even">
+<td>Delivery arcs</td>
+<td>عدد المسارات الممكنة، وعدد المستبعد بالمعادلة (3.12)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>تنبيه:</strong> Q و S محسوبان على عدد الوحدات مع λ_r = 1. الطوب يمثل حوالي 82% من الوحدات، لذلك يسيطر على المتوسط.</p>
+<h2 id="جدول-المشاريع-projects">7.2 جدول المشاريع (Projects)</h2>
+<p>لكل مشروع (مثل الجدول 5.1): المواد، النقل، RC، الإجمالي، نسبة استخدام الميزانية، الانبعاثات، Q مقابل Q_min، S مقابل S_min، والتوريد المحلي مقابل ρ_local.</p>
+<h2 id="الرسوم-البيانية-charts">7.3 الرسوم البيانية (Charts)</h2>
+<ul>
+<li><strong>Cost by project:</strong> أعمدة مكدسة (مواد، نقل، RC) لكل مشروع مع خط الميزانية.</li>
+<li><strong>Spend by supplier:</strong> حصة كل مورد من الإنفاق.</li>
+</ul>
+<h2 id="which-suppliers-are-used-for-each-material-الموردون-المختارون">7.4 Which suppliers are used for each material — الموردون المختارون</h2>
+<p>مثل الجدول 5.2: لكل مادة الموردون المفعّلون (y = 1) الذين وُزعت عليهم كميات، والكمية، و Cap_20w، ونسبة الاستغلال، وعدد الموردين مقابل الحد.</p>
+<h2 id="delivery-plan-خطة-التوزيع">7.5 Delivery plan — خطة التوزيع</h2>
+<p>كل صف يمثل مشروعاً ومادة ومورداً: الكمية الإجمالية، والكمية الأسبوعية، والحصة من الطلب، والمسافة، وزمن النقل (إن وُجدت أعمدته)، والسعر الأساسي، والنقل لكل وحدة، والتكلفة، والانبعاثات.</p>
+<h2 id="routes-not-allowed-المسارات-المستبعدة">7.6 Routes not allowed — المسارات المستبعدة</h2>
+<p>كل مسار استبعدته المعادلة (3.12) مع السبب، مثل <code>distance 92 km &gt; max haul 65 km</code> أو <code>transit 108 min &gt; max 90 min</code> أو <code>lead time 3 d &gt; max 2 d</code>.</p>
+<h2 id="settings-used-for-this-run-الإعدادات-المستخدمة">7.7 Settings used for this run — الإعدادات المستخدمة</h2>
+<p>الأوزان، C_ref، E_ref، E_max، ρ_local، قاعدة مدة التوريد، حالة فحص زمن الخرسانة، عدد الأسابيع، عدد المسارات، المُحلّل، وتغييرات الأسعار.</p>
+<h2 id="ملف-excel-الناتج">7.8 ملف Excel الناتج</h2>
+<p>الأوراق: <code>Summary</code> (بما فيها حدود Z الأربعة وكل الإعدادات)، <code>ByProject</code>، <code>SelectedSuppliers</code>، <code>Allocations</code>، و<code>ExcludedRoutes</code>.</p>
+<h2 id="عندما-لا-يوجد-حل-infeasible">7.9 عندما لا يوجد حل (Infeasible)</h2>
+<p>تظهر رسالة مع اقتراحات: الحد الأدنى الممكن للانبعاثات مقارنة بـ E_max، وأثر قاعدة مدة التوريد إن كانت مفعّلة، ومراجعة الميزانيات وحدود الجودة والسلامة ونسب التوريد المحلي في الملف.</p>
+<h1 id="الأسئلة-الشائعة">8. الأسئلة الشائعة</h1>
+<ul>
+<li><strong>كم سيناريو يُنشأ للوصول للأفضل؟</strong> واحد فقط لكل ضغطة. المُحلّل يثبت أن الحل هو الأمثل دون تجريب كل التركيبات (حوالي 2.8 × 10¹⁴ تركيبة نظرية لتفعيل الموردين).</li>
+<li><strong>هل الكميات أعداد صحيحة؟</strong> لا. الكميات متغيرات مستمرة، فقد تظهر كسور للأبواب أو الحزم. فقط قرار تفعيل المورد ثنائي.</li>
+<li><strong>لماذا لا تتغير الانبعاثات؟</strong> لأن معامل الانبعاث في الملف متساوٍ بين الموردين لنفس المادة، وانبعاثات النقل غير ممثلة في الملف.</li>
+<li><strong>هل يمكن تعديل البيانات؟</strong> نعم. عدّل ملف الإكسل (مع إبقاء أسماء الأعمدة كما هي) ثم ارفعه من جديد. يمكن إضافة مشاريع أو مواد أو موردين، بشرط إضافة عمود <code>Distance_To_&lt;المشروع&gt;_Km</code> لكل مشروع جديد في ورقة الموردين (و<code>Transit_To_&lt;المشروع&gt;_Min</code> إذا كنت تستخدم أعمدة زمن النقل).</li>
+<li><strong>لماذا لا يوجد إعداد لسرعة الشاحنة أو لهدف “أقل تكلفة” أو للمؤشر البيئي؟</strong> لأنها غير موجودة في نموذج الأطروحة، فحُذفت من النظام.</li>
+</ul>
+<h1 id="الوضع-العام-القديم-generic-workbook">9. الوضع العام القديم (Generic workbook)</h1>
+<p>يبقى التطبيق قادراً على قراءة الصيغة القديمة: أوراق بأسماء ثابتة <code>Projects</code>، <code>Resources</code>، <code>Suppliers</code>، <code>Periods</code>، <code>Demand</code>، <code>Supply</code> (مثل <code>scripts/sample_data.xlsx</code>). عند رفعها تظهر شاشة إعدادات مختلفة:</p>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>الإعداد</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Objective (Epsilon / Weighted)</td>
+<td>Epsilon: تقليل التكلفة مع قيود اختيارية. Weighted: wC × التكلفة + wE × البيئة − wQ × الجودة − wS × الاجتماعي <strong>دون تطبيع</strong> (الوحدات مختلفة، فاختر الأوزان بحذر)</td>
+</tr>
+<tr class="even">
+<td>Weights (wC, wE, wQ, wS)</td>
+<td>أوزان الوضع الموزون</td>
+</tr>
+<tr class="odd">
+<td>Budget Cap</td>
+<td>سقف إجمالي التكلفة لكل المشاريع معاً</td>
+</tr>
+<tr class="even">
+<td>Environmental Cap (E_max)</td>
+<td>سقف إجمالي الأثر البيئي</td>
+</tr>
+<tr class="odd">
+<td>Minimum Quality (Q_min)</td>
+<td>الحد الأدنى لمتوسط الجودة (غير موزون)</td>
+</tr>
+<tr class="even">
+<td>Minimum Social (S_min)</td>
+<td>الحد الأدنى لمتوسط الأثر الاجتماعي</td>
+</tr>
+<tr class="odd">
+<td>Max Suppliers per Resource (K)</td>
+<td>أقصى عدد موردين لكل مادة</td>
+</tr>
+<tr class="even">
+<td>Solver</td>
+<td>CBC (افتراضي) أو GLPK أو Gurobi (يتطلب ترخيصاً)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ملاحظة:</strong> في الوضع القديم، الحقل الفارغ يعني عدم تطبيق القيد. النظام لا يقرأ تلقائياً القيم الموجودة في ورقة الإعدادات داخل الملف القديم، ويوجد اختبار قديم فاشل (<code>test_budget_constraint</code>) غير مرتبط بدراسة الحالة.</p>
+<h1 id="الملفات-البرمجية-المرتبطة">10. الملفات البرمجية المرتبطة</h1>
+<table>
+<colgroup>
+<col style="width: 50%"></col>
+<col style="width: 50%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>الملف</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>backend/app/services/case_study_io.py</code></td>
+<td>قراءة الملف والتعرف على الأوراق من الأعمدة والتحقق</td>
+</tr>
+<tr class="even">
+<td><code>backend/app/services/case_study_model.py</code></td>
+<td>بناء النموذج وحله وحساب النتائج</td>
+</tr>
+<tr class="odd">
+<td><code>backend/app/services/case_study_writer.py</code></td>
+<td>كتابة ملف Excel للنتائج</td>
+</tr>
+<tr class="even">
+<td><code>backend/app/api/routes.py</code></td>
+<td>واجهات الرفع والحل والتنزيل</td>
+</tr>
+<tr class="odd">
+<td><code>backend/app/schemas/requests.py</code></td>
+<td>تعريف الإعدادات المقبولة</td>
+</tr>
+<tr class="even">
+<td><code>frontend/components/CaseStudyForm.vue</code></td>
+<td>شاشة الإعدادات</td>
+</tr>
+<tr class="odd">
+<td><code>frontend/components/CaseStudyResults.vue</code></td>
+<td>صفحة النتائج</td>
+</tr>
+<tr class="even">
+<td><code>frontend/utils/caseStudy.js</code></td>
+<td>القيم الافتراضية وسيناريوهات الجدول 4.6</td>
+</tr>
+<tr class="odd">
+<td><code>backend/tests/test_case_study.py</code></td>
+<td>اختبارات تتحقق من مطابقة نتائج الأطروحة</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
